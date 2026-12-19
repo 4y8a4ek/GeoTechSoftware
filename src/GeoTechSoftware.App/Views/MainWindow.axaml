@@ -1,0 +1,269 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:GeoTechSoftware.App.ViewModels"
+        xmlns:views="using:GeoTechSoftware.App.Views"
+        xmlns:aura3d="clr-namespace:Aura3D.Avalonia;assembly=Aura3D.Avalonia"
+        xmlns:core="clr-namespace:Aura3D.Core.Renderers;assembly=Aura3D.Core"
+        x:Class="GeoTechSoftware.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="GeoTechSoftware — Digital Rock Analysis"
+        Width="1440" Height="900" MinWidth="1000" MinHeight="640">
+
+  <Window.Resources>
+    <views:EnumToBoolConverter x:Key="EnumToBoolConverter"/>
+  </Window.Resources>
+
+  <DockPanel>
+    <Menu DockPanel.Dock="Top" Background="{StaticResource BgHeaderBrush}">
+      <MenuItem Header="_File">
+        <MenuItem Header="Открыть .raw..." Command="{Binding OpenRawCommand}" InputGesture="Ctrl+O"/>
+        <MenuItem Header="Сгенерировать тест" Command="{Binding GenerateCommand}"/>
+        <MenuItem Header="Субдискретизация ×2" Command="{Binding SubsampleCommand}"/>
+        <Separator/>
+        <MenuItem Header="Выход" Command="{Binding ExitCommand}"/>
+      </MenuItem>
+      <MenuItem Header="_Analysis">
+        <MenuItem Header="Запустить LBM" Command="{Binding RunLbmCommand}"/>
+        <MenuItem Header="Остановить LBM" Command="{Binding StopLbmCommand}"/>
+        <Separator/>
+        <MenuItem Header="Запустить МКЭ (Дарси)" Command="{Binding RunFemCommand}"/>
+      </MenuItem>
+      <MenuItem Header="_View">
+        <MenuItem Header="Очистить консоль" Command="{Binding ClearConsoleCommand}"/>
+      </MenuItem>
+    </Menu>
+
+    <Border DockPanel.Dock="Top" Background="{StaticResource BgPanelBrush}"
+            BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="6,4">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <Button Classes="tool" Command="{Binding OpenRawCommand}" Content="📂  Открыть"/>
+        <Button Classes="tool" Command="{Binding GenerateCommand}" Content="✨  Тест"/>
+        <Button Classes="tool" Command="{Binding SubsampleCommand}" Content="⤵  Subsample"/>
+        <Rectangle Width="1" Fill="{StaticResource BorderBrush}" Margin="4,3"/>
+        <Button Classes="accent" Command="{Binding RunLbmCommand}" IsEnabled="{Binding !IsBusy}" Content="▶  LBM"/>
+        <Button Classes="tool" Command="{Binding StopLbmCommand}" Content="⏹  Стоп"/>
+        <Rectangle Width="1" Fill="{StaticResource BorderBrush}" Margin="4,3"/>
+        <Button Classes="accent" Command="{Binding RunFemCommand}" IsEnabled="{Binding !IsBusy}" Content="⚙  МКЭ"/>
+        <Button Classes="accent" Command="{Binding RunNetGenCommand}" IsEnabled="{Binding !IsBusy}" Content="◭  NetGen"/>
+        <TextBlock Text="{Binding MeshInfo}" Classes="dim" VerticalAlignment="Center" Margin="20,0,0,0" FontSize="11"/>
+      </StackPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Background="{StaticResource AccentBrush}" Padding="10,4">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Text="{Binding StatusRight}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+        <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Foreground="White" FontSize="11"
+                   Margin="16,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <ProgressBar Grid.Column="2" Width="140" Height="3" Value="{Binding Progress}"
+                     IsVisible="{Binding IsBusy}" Foreground="White" Background="#ffffff40"/>
+      </Grid>
+    </Border>
+
+    <Grid ColumnDefinitions="280,4,*,4,260" RowDefinitions="*,4,140">
+
+      <Grid Grid.Column="0" Grid.Row="0" Grid.RowSpan="3" RowDefinitions="2*,4,1.2*">
+        <Border Grid.Row="0" Classes="panel" BorderThickness="0,0,0,0">
+          <DockPanel>
+            <Border DockPanel.Dock="Top" Classes="header"><TextBlock Text="PROJECT" Classes="h2"/></Border>
+            <TreeView ItemsSource="{Binding ProjectItems}" SelectedItem="{Binding SelectedProjectItem}" Background="Transparent">
+              <TreeView.ItemTemplate>
+                <TreeDataTemplate ItemsSource="{Binding Children}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{Binding Icon}" Foreground="{Binding IconColor}" FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </TreeDataTemplate>
+              </TreeView.ItemTemplate>
+            </TreeView>
+          </DockPanel>
+        </Border>
+        <GridSplitter Grid.Row="1" Height="4" ResizeDirection="Rows"/>
+        <Border Grid.Row="2" Classes="panel" BorderThickness="0,1,0,0">
+          <DockPanel>
+            <Border DockPanel.Dock="Top" Classes="header"><TextBlock Text="PROPERTIES" Classes="h2"/></Border>
+            <ScrollViewer Padding="10">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{Binding PropertiesTitle}" Classes="h1"/>
+                <TextBlock Text="{Binding PropertiesBody}" Classes="dim" TextWrapping="Wrap" FontSize="11"/>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <GridSplitter Grid.Column="1" Grid.Row="0" Grid.RowSpan="3" Width="4"/>
+
+      <TabControl Grid.Column="2" Grid.Row="0" Background="{StaticResource BgMainBrush}">
+        <TabItem Header="3D View">
+          <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Classes="header" Padding="10,5">
+              <StackPanel Orientation="Horizontal" Spacing="16">
+                <TextBlock Text="Вид:" Classes="h2" VerticalAlignment="Center"/>
+                <RadioButton GroupName="RenderMode" Content="Voxel"
+                             IsChecked="{Binding ActiveRenderMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Voxel}"/>
+                <RadioButton GroupName="RenderMode" Content="Mesh"
+                             IsChecked="{Binding ActiveRenderMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Mesh}"/>
+                <Rectangle Width="1" Fill="{StaticResource BorderBrush}"/>
+                <CheckBox Content="Твёрдая фаза" IsChecked="{Binding ShowSolid}"/>
+                <CheckBox Content="Границы вокселей" IsChecked="{Binding ShowVoxelOutlines}"
+                          IsVisible="{Binding ActiveRenderMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Voxel}"/>
+                <CheckBox Content="Рёбра тетраэдров" IsChecked="{Binding ShowTetraFaces}"
+                          IsVisible="{Binding ActiveRenderMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Mesh}"/>
+                <Rectangle Width="1" Fill="{StaticResource BorderBrush}"/>
+                <TextBlock Text="Сглаживание:" VerticalAlignment="Center" Classes="dim"
+                           IsVisible="{Binding ActiveRenderMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Mesh}"/>
+                <Slider Width="100" Minimum="0" Maximum="15"
+                        Value="{Binding SmoothingIterations}"
+                        TickFrequency="1" IsSnapToTickEnabled="True"
+                        IsVisible="{Binding ActiveRenderMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Mesh}"/>
+                <TextBlock Text="{Binding SmoothingIterations}" VerticalAlignment="Center" MinWidth="16"
+                           IsVisible="{Binding ActiveRenderMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Mesh}"/>
+                <Rectangle Width="1" Fill="{StaticResource BorderBrush}"/>
+                <TextBlock Text="Stride:" VerticalAlignment="Center" Classes="dim"/>
+                <Slider Width="100" Minimum="1" Maximum="8" Value="{Binding VisualizationStride}"
+                        TickFrequency="1" IsSnapToTickEnabled="True"/>
+                <TextBlock Text="{Binding VisualizationStride, StringFormat='{}{0}×'}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+
+            <aura3d:Aura3DView Grid.Row="1" x:Name="AuraView"
+                               SceneInitialized="OnSceneInitialized">
+              <aura3d:Aura3DView.PipelineSettings>
+                <core:PipelineSettings CsmCascadeCount="1"
+                                       CsmShadowMapResolution="2048"
+                                       AmbientIntensity="0.05"
+                                       ToneMappingExposure="1.2" />
+              </aura3d:Aura3DView.PipelineSettings>
+            </aura3d:Aura3DView>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="Ortho Slices">
+          <Grid ColumnDefinitions="*,*,*" Margin="8">
+            <Grid Grid.Column="0" RowDefinitions="*,Auto" Margin="0,0,4,0">
+              <Border Grid.Row="0" Background="#141418" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                <Image Source="{Binding SliceX}" Stretch="Uniform"/>
+              </Border>
+              <StackPanel Grid.Row="1" Spacing="4" Margin="0,6,0,0">
+                <TextBlock Text="XY" Classes="h2" HorizontalAlignment="Center"/>
+                <Slider Minimum="0" Maximum="{Binding SliceXMax}" Value="{Binding SliceXIndex}"/>
+                <TextBlock Text="{Binding SliceXIndex}" Classes="dim" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Grid>
+            <Grid Grid.Column="1" RowDefinitions="*,Auto" Margin="4,0">
+              <Border Grid.Row="0" Background="#141418" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                <Image Source="{Binding SliceY}" Stretch="Uniform"/>
+              </Border>
+              <StackPanel Grid.Row="1" Spacing="4" Margin="0,6,0,0">
+                <TextBlock Text="XZ" Classes="h2" HorizontalAlignment="Center"/>
+                <Slider Minimum="0" Maximum="{Binding SliceYMax}" Value="{Binding SliceYIndex}"/>
+                <TextBlock Text="{Binding SliceYIndex}" Classes="dim" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Grid>
+            <Grid Grid.Column="2" RowDefinitions="*,Auto" Margin="4,0,0,0">
+              <Border Grid.Row="0" Background="#141418" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                <Image Source="{Binding SliceZ}" Stretch="Uniform"/>
+              </Border>
+              <StackPanel Grid.Row="1" Spacing="4" Margin="0,6,0,0">
+                <TextBlock Text="YZ" Classes="h2" HorizontalAlignment="Center"/>
+                <Slider Minimum="0" Maximum="{Binding SliceZMax}" Value="{Binding SliceZIndex}"/>
+                <TextBlock Text="{Binding SliceZIndex}" Classes="dim" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </TabItem>
+      </TabControl>
+
+      <GridSplitter Grid.Column="2" Grid.Row="1" Height="4" ResizeDirection="Rows"/>
+
+      <Border Grid.Column="2" Grid.Row="2" Classes="panel" BorderThickness="0,1,0,0">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Classes="header">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="CONSOLE" Classes="h2"/>
+              <Button Grid.Column="1" Classes="tool" Command="{Binding ClearConsoleCommand}" Content="Очистить" FontSize="10" Padding="6,2"/>
+            </Grid>
+          </Border>
+          <ListBox ItemsSource="{Binding ConsoleMessages}" Classes="console" Padding="6,2">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding TimeText}" Foreground="#6a6a6a" FontSize="11"/>
+                  <TextBlock Text="{Binding LevelText}" Foreground="{Binding LevelColor}" FontSize="11" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding Text}" Foreground="{Binding TextColor}" FontSize="11"/>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <GridSplitter Grid.Column="3" Grid.Row="0" Grid.RowSpan="3" Width="4"/>
+
+      <ScrollViewer Grid.Column="4" Grid.Row="0" Grid.RowSpan="3">
+        <StackPanel Spacing="0">
+
+          <Border Classes="panel" BorderThickness="0,0,0,1">
+            <DockPanel>
+              <Border DockPanel.Dock="Top" Classes="header"><TextBlock Text="VOLUME" Classes="h2"/></Border>
+              <StackPanel Margin="10">
+                <TextBlock Text="{Binding VolumeInfo}" Classes="dim" TextWrapping="Wrap" FontSize="11"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+
+          <Border Classes="panel" BorderThickness="0,0,0,1">
+            <DockPanel>
+              <Border DockPanel.Dock="Top" Classes="header"><TextBlock Text="RESULTS" Classes="h2"/></Border>
+              <StackPanel Margin="10" Spacing="10">
+                <StackPanel>
+                  <TextBlock Text="POROSITY" Classes="dim" FontSize="10"/>
+                  <TextBlock Text="{Binding PorosityText}" FontSize="18" Foreground="#4ec9b0" FontWeight="SemiBold"/>
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="PERMEABILITY (LBM)" Classes="dim" FontSize="10"/>
+                  <TextBlock Text="{Binding PermeabilityText}" FontSize="18" Foreground="#ffb74d" FontWeight="SemiBold"/>
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="PERMEABILITY (МКЭ)" Classes="dim" FontSize="10"/>
+                  <TextBlock Text="{Binding FemPermeabilityDarcy, StringFormat='{}{0:0.###E+0} Д'}"
+                             FontSize="18" Foreground="#ffb74d" FontWeight="SemiBold"/>
+                </StackPanel>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+
+          <Border Classes="panel" BorderThickness="0,0,0,1">
+            <DockPanel>
+              <Border DockPanel.Dock="Top" Classes="header"><TextBlock Text="LBM" Classes="h2"/></Border>
+              <StackPanel Margin="10" Spacing="8">
+                <StackPanel>
+                  <TextBlock Text="Tau" Classes="dim" FontSize="10"/>
+                  <NumericUpDown Value="{Binding Tau}" Minimum="0.55" Maximum="2" Increment="0.05"/>
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="Force" Classes="dim" FontSize="10"/>
+                  <NumericUpDown Value="{Binding Force}" FormatString="0.00000" Increment="0.00001"/>
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="Max Iterations" Classes="dim" FontSize="10"/>
+                  <NumericUpDown Value="{Binding MaxIterations}" Minimum="100" Maximum="1000000" Increment="500"/>
+                </StackPanel>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+
+          <Border Classes="panel" BorderThickness="0,0,0,1">
+            <DockPanel>
+              <Border DockPanel.Dock="Top" Classes="header"><TextBlock Text="FEM" Classes="h2"/></Border>
+              <StackPanel Margin="10" Spacing="6">
+                <TextBlock Text="{Binding FemInfo}" Classes="dim" TextWrapping="Wrap" FontSize="11"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

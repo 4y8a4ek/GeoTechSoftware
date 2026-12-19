@@ -1,0 +1,192 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="GeoTechSoftware.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <Color x:Key="BgMain">#1e1e1e</Color>
+    <Color x:Key="BgPanel">#252526</Color>
+    <Color x:Key="BgHeader">#2d2d30</Color>
+    <Color x:Key="BgInput">#3c3c3c</Color>
+    <Color x:Key="BgHover">#3e3e42</Color>
+    <Color x:Key="BorderColor">#3f3f46</Color>
+    <Color x:Key="AccentColor">#0d99ff</Color>
+    <Color x:Key="TextColor">#d4d4d4</Color>
+    <Color x:Key="TextDim">#8a8a8a</Color>
+    <Color x:Key="TextMuted">#6a6a6a</Color>
+
+    <SolidColorBrush x:Key="BgMainBrush"    Color="{StaticResource BgMain}"/>
+    <SolidColorBrush x:Key="BgPanelBrush"   Color="{StaticResource BgPanel}"/>
+    <SolidColorBrush x:Key="BgHeaderBrush"  Color="{StaticResource BgHeader}"/>
+    <SolidColorBrush x:Key="BgInputBrush"   Color="{StaticResource BgInput}"/>
+    <SolidColorBrush x:Key="BgHoverBrush"   Color="{StaticResource BgHover}"/>
+    <SolidColorBrush x:Key="BorderBrush"    Color="{StaticResource BorderColor}"/>
+    <SolidColorBrush x:Key="AccentBrush"    Color="{StaticResource AccentColor}"/>
+    <SolidColorBrush x:Key="TextBrush"      Color="{StaticResource TextColor}"/>
+    <SolidColorBrush x:Key="TextDimBrush"   Color="{StaticResource TextDim}"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMuted}"/>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme/>
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{StaticResource BgMainBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      <Setter Property="FontFamily" Value="Segoe UI, Inter, sans-serif"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+    </Style>
+
+    <Style Selector="TextBlock.dim">
+      <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+    </Style>
+
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{StaticResource BgPanelBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+
+    <Style Selector="Border.header">
+      <Setter Property="Background" Value="{StaticResource BgHeaderBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+      <Setter Property="Padding" Value="8,5"/>
+    </Style>
+
+    <Style Selector="Button.tool">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="CornerRadius" Value="2"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="Button.tool:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource BgHoverBrush}"/>
+    </Style>
+
+    <Style Selector="Button.accent">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="12,5"/>
+      <Setter Property="CornerRadius" Value="2"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#3fa5ff"/>
+    </Style>
+    <Style Selector="Button.accent:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#2a4d6d"/>
+    </Style>
+
+    <Style Selector="Button.action">
+      <Setter Property="Background" Value="{StaticResource BgInputBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="8,5"/>
+      <Setter Property="CornerRadius" Value="2"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="Button.action:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource BgHoverBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+    </Style>
+
+    <Style Selector="Menu">
+      <Setter Property="Background" Value="{StaticResource BgHeaderBrush}"/>
+    </Style>
+    <Style Selector="MenuItem">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+
+    <Style Selector="TabControl">
+      <Setter Property="Background" Value="{StaticResource BgMainBrush}"/>
+    </Style>
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Padding" Value="12,6"/>
+      <Setter Property="MinHeight" Value="30"/>
+      <Setter Property="Background" Value="{StaticResource BgPanelBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
+    </Style>
+    <Style Selector="TabItem:selected">
+      <Setter Property="Background" Value="{StaticResource BgMainBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+
+    <Style Selector="TreeView">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="TreeViewItem">
+      <Setter Property="Padding" Value="2,2"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="MinHeight" Value="22"/>
+    </Style>
+
+    <Style Selector="GridSplitter">
+      <Setter Property="Background" Value="{StaticResource BorderBrush}"/>
+    </Style>
+
+    <Style Selector="Slider">
+      <Setter Property="MinHeight" Value="20"/>
+    </Style>
+
+    <Style Selector="CheckBox">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+
+    <Style Selector="RadioButton">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+
+    <Style Selector="NumericUpDown">
+      <Setter Property="Background" Value="{StaticResource BgInputBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="MinHeight" Value="26"/>
+    </Style>
+
+    <Style Selector="ListBox.console">
+      <Setter Property="Background" Value="{StaticResource BgMainBrush}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, monospace"/>
+      <Setter Property="FontSize" Value="11"/>
+    </Style>
+
+    <Style Selector="ProgressBar">
+      <Setter Property="Height" Value="4"/>
+      <Setter Property="Background" Value="{StaticResource BgInputBrush}"/>
+    </Style>
+
+    <Style Selector="Separator">
+      <Setter Property="Background" Value="{StaticResource BorderBrush}"/>
+      <Setter Property="Margin" Value="0,6"/>
+    </Style>
+  </Application.Styles>
+</Application>
